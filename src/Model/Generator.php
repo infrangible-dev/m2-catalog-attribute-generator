@@ -18,7 +18,9 @@ use Infrangible\Core\Helper\Stores;
 use Magento\Catalog\Model\Product;
 use Magento\Catalog\Model\Product\Action;
 use Magento\Catalog\Model\ResourceModel\Eav\Attribute as CatalogAttribute;
+use Magento\Eav\Model\Entity\Attribute\AbstractAttribute;
 use Magento\Framework\Exception\LocalizedException;
+use Magento\Store\Model\Store;
 
 /**
  * Fills an attribute of products from a template.
@@ -65,14 +67,7 @@ class Generator
         $attribute = $this->attributeHelper->getAttribute(Product::ENTITY, (string)$template->getAttributeId());
         $attributeCode = $attribute->getAttributeCode();
 
-        $storeIds = [0];
-
-        if ($this->variables->intValue($attribute->getData('is_global') ?? 0) !== CatalogAttribute::SCOPE_GLOBAL) {
-            foreach ($this->storeHelper->getStores() as $store) {
-                $storeIds[] = $this->variables->intValue($store->getId());
-            }
-        }
-
+        $storeIds = $this->getStoreIds($attribute);
         $changedIds = [];
 
         foreach (array_chunk($this->getProductIds($template, $productId), self::BATCH_SIZE) as $batch) {
@@ -93,6 +88,30 @@ class Generator
         }
 
         return array_keys($changedIds);
+    }
+
+    /**
+     * Returns the IDs of the store views whose texts are built, 0 for the default values.
+     *
+     * Magento saves the values of the only store view of a shop as default values. If both were built, they would
+     * replace each other in every run, as soon as the labels of the options differ.
+     *
+     * @param AbstractAttribute $attribute
+     *
+     * @return int[]
+     */
+    private function getStoreIds(AbstractAttribute $attribute): array
+    {
+        if ($this->variables->intValue($attribute->getData('is_global') ?? 0) === CatalogAttribute::SCOPE_GLOBAL) {
+            return [0];
+        }
+
+        $storeIds = array_map(
+            fn (Store $store): int => $this->variables->intValue($store->getId()),
+            array_values($this->storeHelper->getStores())
+        );
+
+        return count($storeIds) === 1 ? $storeIds : [0, ...$storeIds];
     }
 
     /**

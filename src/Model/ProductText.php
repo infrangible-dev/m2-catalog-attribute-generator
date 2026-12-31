@@ -57,13 +57,38 @@ class ProductText
 
         $text = $this->textTemplate->render($template->getTemplate(), $values);
 
+        $attribute = $this->attributeHelper->getAttribute(Product::ENTITY, (string)$template->getAttributeId());
+        $isTextField = $attribute->getBackendType() === 'varchar';
+
+        if ($isTextField) {
+            $text = $this->removeHtml($text);
+        }
+
         // left-out values must not leave several spaces behind
         $text = trim((string)preg_replace('/[ \t]+/', ' ', $text));
 
-        $attribute = $this->attributeHelper->getAttribute(Product::ENTITY, (string)$template->getAttributeId());
+        return $isTextField ? rtrim(mb_substr($text, 0, self::MAXIMUM_LENGTH)) : $text;
+    }
 
-        return $attribute->getBackendType() === 'varchar' ?
-            rtrim(mb_substr($text, 0, self::MAXIMUM_LENGTH)) : $text;
+    /**
+     * Removes the HTML of descriptions, which text fields would show as it is.
+     *
+     * @param string $text
+     *
+     * @return string
+     */
+    private function removeHtml(string $text): string
+    {
+        $plainText = (string)preg_replace('/<\/?[a-z][^<>]*>/i', ' ', $text);
+
+        if ($plainText === $text) {
+            return $text;
+        }
+
+        // phpcs:ignore Magento2.Functions.DiscouragedFunction -- the result is plain text and escaped when it is shown
+        $plainText = html_entity_decode($plainText, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return (string)preg_replace('/\s+/u', ' ', $plainText);
     }
 
     /**
