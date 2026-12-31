@@ -1,0 +1,19 @@
+{
+    "infrangible_attribute_template": {
+        "column": {
+            "template_id": true,
+            "name": true,
+            "attribute_id": true,
+            "template": true,
+            "attribute_set_id": true,
+            "type_id": true,
+            "only_empty": true,
+            "position": true,
+            "active": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "INFRANGIBLE_ATTRIBUTE_TEMPLATE_ATTR_ID_EAV_ATTR_ATTR_ID": true
+        }
+    }
+}
