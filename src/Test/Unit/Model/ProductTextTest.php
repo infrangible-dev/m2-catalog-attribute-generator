@@ -66,6 +66,21 @@ class ProductTextTest extends TestCase
     }
 
     /**
+     * Text fields show no HTML, but other special characters stay.
+     *
+     * @return void
+     * @throws LocalizedException
+     */
+    public function testHtml(): void
+    {
+        $html = "<p>Warm &amp; dry</p>\n<ul><li>Light</li></ul>";
+
+        $this->assertSame('Warm & dry Light', $this->getText($html, [], 'varchar'));
+        $this->assertSame($html, $this->getText($html, [], 'text'));
+        $this->assertSame('Weight < 5 kg &amp; more', $this->getText('Weight < 5 kg &amp; more', [], 'varchar'));
+    }
+
+    /**
      * Builds the text of a product.
      *
      * @param string $text

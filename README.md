@@ -26,9 +26,9 @@ Example:
 
 - The attributes are filled after a product was saved, and every night for all products, for example imported ones.
 - **Store views:** the text is built with the values of each store view. A store view only gets an own value if its text
-  differs from the default one.
+  differs from the default one. In a shop with a single store view, its values and labels are used.
 - An empty text never replaces a value.
-- Text fields are cut off after 255 characters.
+- Text fields get plain text, for example from a description with HTML, and are cut off after 255 characters.
 
 ## Configuration
 
