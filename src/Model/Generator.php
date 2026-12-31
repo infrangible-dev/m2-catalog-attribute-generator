@@ -129,8 +129,10 @@ class Generator
      * @param string $attributeCode
      * @param int[] $productIds
      * @param int $storeId
-     * @param array<int, string> $defaultTexts new default values
+     * @param array $defaultTexts new default values
      * @param bool $isTest true if the new default values are not saved
+     *
+     * @phpstan-param array<int, string> $defaultTexts
      *
      * @return array<int, string>
      * @throws LocalizedException
@@ -184,7 +186,9 @@ class Generator
     /**
      * Groups the products with the same text, because they are saved together.
      *
-     * @param array<int, string> $texts
+     * @param array $texts
+     *
+     * @phpstan-param array<int, string> $texts
      *
      * @return array<int, array{0: string, 1: int[]}>
      */
