@@ -87,11 +87,10 @@ class ProductText
         $options = $this->attributeHelper->getAttributeOptionValues(Product::ENTITY, $attributeCode, $storeId);
 
         if ($options !== []) {
-            $labels = [];
-
-            foreach (explode(',', $value) as $optionId) {
-                $labels[] = $this->variables->stringValueOrDefault($options[ $optionId ] ?? null);
-            }
+            $labels = array_map(
+                fn (string $optionId): string => $this->variables->stringValueOrDefault($options[ $optionId ] ?? null),
+                explode(',', $value)
+            );
 
             return implode(', ', array_filter($labels, static fn (string $label): bool => $label !== ''));
         }
