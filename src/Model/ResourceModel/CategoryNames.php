@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Infrangible\CatalogAttributeGenerator\Model\ResourceModel;
 
+use FeWeDev\Base\Variables;
 use Infrangible\Core\Helper\Category;
 use Magento\Catalog\Model\Category as CategoryModel;
 use Magento\Framework\App\ResourceConnection;
@@ -26,10 +27,12 @@ class CategoryNames
     /**
      * @param ResourceConnection $resourceConnection
      * @param Category $categoryHelper
+     * @param Variables $variables
      */
     public function __construct(
         protected ResourceConnection $resourceConnection,
-        protected Category $categoryHelper
+        protected Category $categoryHelper,
+        protected Variables $variables
     ) {
     }
 
@@ -97,7 +100,7 @@ class CategoryNames
 
             foreach ($collection as $category) {
                 if ($category instanceof CategoryModel) {
-                    $names[ (int)$category->getId() ] = (string)$category->getName();
+                    $names[ $this->variables->intValue($category->getId()) ] = (string)$category->getName();
                 }
             }
 

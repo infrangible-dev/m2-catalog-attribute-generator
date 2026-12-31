@@ -67,7 +67,7 @@ class Generator
 
         $storeIds = [0];
 
-        if ((int)$attribute->getData('is_global') !== CatalogAttribute::SCOPE_GLOBAL) {
+        if ($this->variables->intValue($attribute->getData('is_global') ?? 0) !== CatalogAttribute::SCOPE_GLOBAL) {
             foreach ($this->storeHelper->getStores() as $store) {
                 $storeIds[] = $this->variables->intValue($store->getId());
             }
